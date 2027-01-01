@@ -264,3 +264,25 @@ body::after { position:fixed; z-index:-2; inset:0; pointer-events:none; content:
 .admin-back:hover { border-color:var(--accent); background:var(--panel-raised); transform:translateX(-2px); }
 [hidden] { display:none!important; }
 @media (prefers-reduced-motion:reduce) { body::after { animation:none; } .tile-icon,.admin-back { transition:none; } }
+
+/* Icon artwork is cropped from the supplied Memgift concept sheet. */
+.tab span { display:grid; width:25px; height:25px; place-items:center; }
+.tab span img { display:block; width:25px; height:25px; object-fit:cover; border-radius:7px; filter:drop-shadow(0 2px 8px var(--accent-glow)); transition:filter .25s,transform .25s; }
+.tab.active span img { filter:drop-shadow(0 0 7px var(--accent-glow)) saturate(1.13); transform:translateY(-1px); }
+.quest-medal { width:48px; height:48px; overflow:hidden; border:1px solid color-mix(in srgb,var(--accent) 40%,transparent); background:var(--panel); box-shadow:0 4px 16px var(--accent-glow); }
+.quest-medal img,.mini-icon img,.community-gift img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+.mini-icon { width:42px; height:42px; overflow:hidden; background:var(--panel); }
+.type-card,.community-card { grid-template-columns:46px minmax(0,1fr) 16px; }
+.type-icon { width:44px; height:44px; overflow:hidden; border:1px solid color-mix(in srgb,var(--accent) 20%,transparent); border-radius:14px; background:var(--panel); box-shadow:0 4px 16px var(--accent-glow); }
+.type-icon img { width:100%; height:100%; display:block; object-fit:cover; border-radius:inherit; }
+.community-gift { width:44px; height:44px; overflow:hidden; border-radius:14px; background:var(--panel); box-shadow:0 4px 16px var(--accent-glow); }
+.tile-icon { width:48px; height:48px; margin-bottom:10px; padding:0; overflow:hidden; border:1px solid color-mix(in srgb,var(--accent) 25%,transparent); border-radius:15px; background:var(--panel); }
+.tile-icon img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; transition:filter .25s,transform .25s; }
+.tile:hover .tile-icon img { transform:scale(1.06); filter:saturate(1.15); }
+.choice { display:inline-flex; align-items:center; gap:7px; }
+.choice-art { width:29px; height:29px; flex:0 0 auto; object-fit:cover; border-radius:9px; box-shadow:0 2px 8px var(--accent-glow); }
+@media (prefers-reduced-motion:reduce) { .tab span img,.tile-icon img { transition:none; } }
+.icon-button img { display:block; width:21px; height:21px; object-fit:cover; border-radius:6px; filter:drop-shadow(0 1px 6px var(--accent-glow)); }
+.empty-icon { overflow:hidden; }
+.empty-icon img,.condition-check img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+.condition-check { width:29px; height:29px; overflow:hidden; border-radius:9px; color:transparent; background:var(--panel); box-shadow:0 3px 12px var(--accent-glow); }
