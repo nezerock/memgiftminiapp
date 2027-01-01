@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "memgiftminiapp",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "memgiftminiapp",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  }
+}
