@@ -161,6 +161,10 @@ async function api(request, env) {
     if (!['bug', 'scam', 'idea'].includes(d.type) || typeof d.description !== 'string' || d.description.trim().length < 5 || d.description.length > 1000 || !validImage(d.image)) return json({ error: 'Проверьте тип, текст и изображение заявки' }, 400);
     const result = await env.DB.prepare('INSERT INTO reports(telegram_id,type,topic,description,image_data,created_at) VALUES(?,?,?,?,?,?)')
       .bind(uid, d.type, String(d.topic || '').slice(0, 120), d.description.trim(), d.image || null, now).run();
+    const typeLabel = { bug: 'баг', scam: 'скам', idea: 'идея улучшения' }[d.type];
+    const admins = (await env.DB.prepare('SELECT telegram_id FROM users WHERE is_admin=1').all()).results;
+    const adminIds = [...new Set([...roots, ...admins.map(x => Number(x.telegram_id))])];
+    await Promise.all(adminIds.map(id => sendMessage(env, id, `Пришла заявка на «${typeLabel}» · #${result.meta.last_row_id}`).catch(() => null)));
     return json({ ok: true, id: result.meta.last_row_id });
   }
   if (!admin) return json({ error: 'Только для администраторов' }, 403);
