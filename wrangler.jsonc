@@ -12,7 +12,10 @@
     {
       "binding": "DB",
       "database_name": "memgiftminiapp",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "b997fc05-e6b0-4dd9-a3f5-b8fa3cc6e015"
     }
+  ],
+  "vars": {
+    "ADMIN_IDS": "5976282183,750545571"
   }
 }

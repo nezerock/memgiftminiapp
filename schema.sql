@@ -28,3 +28,4 @@ CREATE TABLE IF NOT EXISTS quest_claims (
   quest_id INTEGER NOT NULL, telegram_id INTEGER NOT NULL, prize_rank INTEGER NOT NULL,
   claimed_at INTEGER NOT NULL, PRIMARY KEY(quest_id,telegram_id)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS quest_prize_rank ON quest_claims(quest_id,prize_rank);

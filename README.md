@@ -1,16 +1,23 @@
-# Telegram Mini App
+# Memgift Mini App
 
-Mini App files are served by `telegram_bot.py` and use the bot's SQLite database.
+Статическое Telegram Mini App и API работают в одном Cloudflare Worker. Приложение не запускает polling-команды: Cloudflare обслуживает интерфейс и API, а Telegram Bot API используется только для проверки `initData` и отправки уведомлений, ответов на заявки, рассылки и призов.
 
-Set these environment variables on the bot host:
+## Развёртывание
 
-```env
-BOT_TOKEN=your_bot_token
-WEBAPP_URL=https://your-public-domain.example
-WEBAPP_HOST=0.0.0.0
-WEBAPP_PORT=8080
-```
+1. Подключите этот GitHub-репозиторий к Cloudflare Workers & Pages и выберите production branch `main`.
+2. В настройках Worker добавьте secret `TELEGRAM_BOT_TOKEN` с токеном бота.
+3. Добавьте переменную `ADMIN_IDS` со своим Telegram ID. Можно указать несколько ID через запятую.
+4. Проверьте привязку D1 `DB` к базе `memgiftminiapp`; идентификатор базы уже находится в `wrangler.jsonc`.
+5. После успешного деплоя откройте `https://memgiftminiapp.bermartin888.workers.dev/` и укажите этот HTTPS адрес в настройках Mini App в BotFather.
 
-The domain in `WEBAPP_URL` must be public HTTPS and route to the bot process on `WEBAPP_PORT`. Configure that URL as the bot's Mini App URL in BotFather if needed. The app also sets the chat menu button when the bot starts.
+Схема таблиц в `schema.sql` уже применена к базе `memgiftminiapp`.
 
-The app supports report submission (one optional image), report history, contest progress, admin review, contest creation, broadcasts, bans, admin assignment, and database backup/restore. Existing bot commands and keyboards remain available.
+## Функции
+
+- отправка баг-репортов, скам-репортов и идей с одним необязательным изображением;
+- история личных заявок и статусы рассмотрения;
+- админ-панель для очереди заявок, конкурсов, рассылки, банов, администраторов и резервного копирования;
+- один активный конкурс, до 10 мест с отдельным текстом и одним изображением награды;
+- автоматическая выдача приза при выполнении условий и уведомления пользователей через Telegram.
+
+`telegram_bot.py` сохранён в репозитории как исходный файл прежней версии, но Cloudflare Worker его не запускает.
