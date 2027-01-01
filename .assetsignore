@@ -4,3 +4,7 @@ schema.sql
 wrangler.jsonc
 README.md
 .assetsignore
+.git/
+.wrangler/
+.git/**
+.wrangler/**
