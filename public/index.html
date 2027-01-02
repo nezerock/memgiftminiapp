@@ -9,22 +9,37 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0">
+    <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2" class="f"/><path d="M3 7h18v3H3zM12 7v13M12 7C9 7 7 6 7 4.500S10 3 12 7c2-4 5-4 5-2.500S15 7 12 7"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path class="f" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4c0 3 1 4 3.500 4.500M17 6h3c0 3-1 4-3.500 4.500M12 14v4M8 20h8M9.500 18h5"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><rect class="f" x="8" y="8" width="8" height="12" rx="4"/><path d="M9 8a3 3 0 0 1 6 0M12 11v9M8 12H4M16 12h4M8 16l-3 3M16 16l3 3M8 10L5 7M16 10l3-3"/></symbol>
+    <symbol id="i-shield-warning" viewBox="0 0 24 24"><path class="f" d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/><path d="M12 8v5M12 16.500v.01"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path class="f" d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></symbol>
+    <symbol id="i-idea-star" viewBox="0 0 24 24"><path class="f" d="M12 3a6 6 0 0 0-3.500 11c.8.7 1 1.500 1 2.500h5c0-1 .2-1.800 1-2.500A6 6 0 0 0 12 3z"/><path d="M10 20h4M12 7l.9 1.900 2 .3-1.500 1.400.4 2-1.800-1-1.800 1 .4-2L9.100 9.200l2-.3z"/></symbol>
+    <symbol id="i-list-check" viewBox="0 0 24 24"><rect class="f" x="5" y="4" width="14" height="17" rx="3"/><path d="M9 3h6v3H9zM8.500 11l1.500 1.500 2.500-3M8.500 16.500h7M14.500 11.500h1.500"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path class="f" d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12.500h5"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="2.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/></symbol>
+    <symbol id="i-gear-alert" viewBox="0 0 24 24"><path class="f" d="M7 7h10l-1 13H8z"/><path d="M4 7h16M9 7V4h6v3M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle class="f" cx="16" cy="7" r="2"/><circle class="f" cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-gift-clock" viewBox="0 0 24 24"><circle class="f" cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2M4 4v5h5"/></symbol>
+    <symbol id="i-trophy-gold" viewBox="0 0 24 24"><path class="f" d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4c0 3 1 4 3.500 4.500M17 6h3c0 3-1 4-3.500 4.500M12 14v4M8 20h8M9.500 18h5"/></symbol>
+  </svg>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="ambient ambient-c"></div>
   <main class="shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark">M</div><div><div class="eyebrow">MEMEGIFT COMMUNITY</div><h1 id="page-title">Главная</h1></div></div>
       <div class="top-actions">
-        <button class="icon-button" id="appearance-button" aria-label="Настроить оформление" title="Оформление"><img src="./icons/sliders.png" alt=""></button>
+        <button class="icon-button" id="appearance-button" aria-label="Настроить оформление" title="Оформление"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg></button>
         <button class="avatar" id="user-avatar" aria-label="Профиль">M</button>
       </div>
     </header>
     <div id="screen" class="screen" aria-live="polite"></div>
     <nav class="tabbar" id="tabbar">
-      <button class="tab active" data-tab="home"><span><img src="./icons/gift.png" alt=""></span><small>Главная</small></button>
-      <button class="tab" data-tab="report"><span><img src="./icons/list-check.png" alt=""></span><small>Заявка</small></button>
-      <button class="tab" data-tab="quest"><span><img src="./icons/trophy-gold.png" alt=""></span><small>Конкурс</small></button>
-      <button class="tab" data-tab="history"><span><img src="./icons/message.png" alt=""></span><small>История</small></button>
-      <button class="tab hidden" id="admin-tab" data-tab="admin"><span><img src="./icons/gear.png" alt=""></span><small>Админ</small></button>
+      <button class="tab active" data-tab="home"><span><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg></span><small>Главная</small></button>
+      <button class="tab" data-tab="report"><span><svg class="i" aria-hidden="true"><use href="#i-list-check"/></svg></span><small>Заявка</small></button>
+      <button class="tab" data-tab="quest"><span><svg class="i" aria-hidden="true"><use href="#i-trophy-gold"/></svg></span><small>Конкурс</small></button>
+      <button class="tab" data-tab="history"><span><svg class="i" aria-hidden="true"><use href="#i-message"/></svg></span><small>История</small></button>
+      <button class="tab hidden" id="admin-tab" data-tab="admin"><span><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></span><small>Админ</small></button>
     </nav>
   </main>
   <div class="modal-backdrop" id="appearance-panel" aria-hidden="true">
@@ -56,5 +71,6 @@
   </div>
   <div class="toast" id="toast"></div>
   <script src="./app.js"></script>
+  <script src="./fx.js"></script>
 </body>
 </html>
