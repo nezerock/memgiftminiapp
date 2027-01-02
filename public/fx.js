@@ -34,6 +34,6 @@
   }
   const toast = document.querySelector('#toast');
   new MutationObserver(() => {
-    if (/Заявка отправлена|Конкурс опубликован/.test(toast.textContent)) confetti();
+    if (/Заявка отправлена|Квест опубликован|Request sent|Quest published/.test(toast.textContent)) confetti();
   }).observe(toast, { childList: true });
 })();
