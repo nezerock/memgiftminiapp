@@ -1,4 +1,4 @@
-l@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
   color-scheme: dark;
@@ -357,3 +357,15 @@ img.preview{cursor:zoom-in}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
 .stat{padding:12px;text-align:center;border-radius:18px;background:var(--accent-wash);border:1px solid var(--line-strong);animation:pop .4s backwards}
 .stat b{display:block;font-size:26px;color:var(--accent)}
+
+/* ===== Контраст тем ===== */
+:root[data-theme="light"],:root[data-theme="light"][data-accent="gold"]{--accent:#b77900;--accent-2:#965f00;--accent-ink:#fff;--accent-wash:rgba(183,121,0,.12);--accent-glow:rgba(183,121,0,.24)}
+:root[data-theme="light"][data-accent="violet"]{--accent:#6d48d7;--accent-2:#5632bd;--accent-ink:#fff;--accent-wash:rgba(109,72,215,.11);--accent-glow:rgba(109,72,215,.24)}
+:root[data-theme="light"][data-accent="mint"]{--accent:#087f66;--accent-2:#056650;--accent-ink:#fff;--accent-wash:rgba(8,127,102,.11);--accent-glow:rgba(8,127,102,.22)}
+:root[data-theme="light"][data-accent="coral"]{--accent:#c9432f;--accent-2:#aa3121;--accent-ink:#fff;--accent-wash:rgba(201,67,47,.11);--accent-glow:rgba(201,67,47,.22)}
+:root[data-theme="light"]{--muted:#625f6a;--muted-2:#716e78;--line-strong:rgba(34,32,40,.17)}
+.segment.active{background:var(--accent);color:var(--accent-ink)}
+.segment.active *{color:inherit}
+.tab.active small{color:var(--accent);font-weight:700}
+.home-hero h2,.home-hero p{position:relative;z-index:1}
+.home-hero p{padding-right:48px}
