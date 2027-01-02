@@ -81,7 +81,7 @@ async function deliverPrize(env, userId, quest, rank) {
   const prizes = JSON.parse(quest.prizes_json || '[]');
   const prize = prizes[rank - 1];
   if (!prize) return;
-  const intro = `Поздравляем! Вы выполнили условия конкурса «${quest.name}» и получили приз №${rank}.`;
+  const intro = `Поздравляем! Вы выполнили условия квеста «${quest.name}» и получили приз №${rank}.`;
   if (prize.image) await sendPhoto(env, userId, prize.image, intro);
   if (prize.text) await sendMessage(env, userId, prize.text);
   else if (!prize.image) await sendMessage(env, userId, intro);
@@ -120,7 +120,7 @@ async function exportDatabase(env) {
 }
 
 function validImage(image) {
-  return image == null || (typeof image === 'string' && image.length <= 1300000 && /^data:image\/(png|jpeg|webp);base64,/.test(image));
+  return image == null || (typeof image === 'string' && image.length <= 1300000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/]+={0,2}$/.test(image));
 }
 
 async function api(request, env) {
@@ -167,6 +167,13 @@ async function api(request, env) {
     await Promise.all(adminIds.map(id => sendMessage(env, id, `Пришла заявка на «${typeLabel}» · #${result.meta.last_row_id}`).catch(() => null)));
     return json({ ok: true, id: result.meta.last_row_id });
   }
+  if (path === '/api/stats' && method === 'GET') {
+    const mine = await env.DB.prepare("SELECT COUNT(*) total, COALESCE(SUM(status='approved'),0) approved, COALESCE(SUM(status='pending'),0) pending, COALESCE(SUM(status='rejected'),0) rejected, COALESCE(SUM(type='bug'),0) bug, COALESCE(SUM(type='scam'),0) scam, COALESCE(SUM(type='idea'),0) idea FROM reports WHERE telegram_id=?").bind(uid).first();
+    const wins = await env.DB.prepare('SELECT COUNT(*) n FROM quest_claims WHERE telegram_id=?').bind(uid).first();
+    const info = await env.DB.prepare('SELECT created_at FROM users WHERE telegram_id=?').bind(uid).first();
+    const all = admin ? await env.DB.prepare("SELECT (SELECT COUNT(*) FROM users) users, (SELECT COUNT(*) FROM reports) reports, (SELECT COUNT(*) FROM reports WHERE status='pending') pending").first() : null;
+    return json({ ...mine, wins: wins.n, since: info.created_at, all });
+  }
   if (!admin) return json({ error: 'Только для администраторов' }, 403);
 
   if (path === '/api/admin/pending' && method === 'GET') {
@@ -194,18 +201,27 @@ async function api(request, env) {
     return json({ ok: true });
   }
 
+  const contact = path.match(/^\/api\/admin\/reports\/(\d+)\/contact$/);
+  if (contact && method === 'POST') {
+    const report = await env.DB.prepare("SELECT telegram_id FROM reports WHERE id=? AND status='pending'").bind(Number(contact[1])).first();
+    if (!report) return json({ error: 'Заявка уже обработана' }, 409);
+    const result = await sendMessage(env, report.telegram_id, `По вашей заявке #${contact[1]} команда просит написать в личные сообщения: @nebinary`);
+    if (!result.ok) return json({ error: 'Не удалось отправить сообщение' }, 502);
+    return json({ ok: true });
+  }
+
   if (path === '/api/admin/quest' && method === 'POST') {
     const d = await request.json();
     const name = String(d.name || '').trim().slice(0, 100), required = Number(d.required), winners = Number(d.winners);
     if (!name || !['bug', 'scam', 'idea', 'any'].includes(d.type) || !Number.isInteger(required) || required < 1 || required > 100 || !Number.isInteger(winners) || winners < 1 || winners > 10 || !Array.isArray(d.prizes) || d.prizes.length !== winners || d.prizes.some(x => !String(x.text || '').trim() && !x.image || !validImage(x.image))) return json({ error: 'Заполните название, условия и награды для всех победителей' }, 400);
     const existing = await env.DB.prepare('SELECT id FROM quest WHERE id=1').first();
-    if (existing) return json({ error: 'Сначала удалите активный конкурс' }, 409);
+    if (existing) return json({ error: 'Сначала удалите активный квест' }, 409);
     await env.DB.prepare('DELETE FROM quest_claims WHERE quest_id=1').run();
     const createdAt = Date.now() / 1000;
     await env.DB.prepare('INSERT INTO quest(id,name,report_type,required_count,winners_limit,prizes_json,created_at) VALUES(1,?,?,?,?,?,?)')
       .bind(name, d.type, required, winners, JSON.stringify(d.prizes.map(x => ({ text: String(x.text || '').trim().slice(0, 1000), image: x.image || null }))), createdAt).run();
     const users = (await env.DB.prepare('SELECT telegram_id FROM users').all()).results;
-    const sent = await notifyUsers(env, users, `В Мемгифте появился конкурс «${name}». Откройте мини-приложение и загляните во вкладку «Конкурс».`);
+    const sent = await notifyUsers(env, users, `В Мемгифте появился квест «${name}». Откройте мини-приложение и загляните во вкладку «Квест».`);
     return json({ ok: true, notified: sent });
   }
   if (path === '/api/admin/quest' && method === 'DELETE') {
@@ -246,7 +262,16 @@ async function api(request, env) {
     const users = (await env.DB.prepare('SELECT telegram_id FROM users WHERE banned_until IS NULL OR banned_until<=?').bind(now).all()).results;
     return json({ ok: true, sent: await notifyUsers(env, users, text) });
   }
-  if (path === '/api/admin/export' && method === 'GET') return json(await exportDatabase(env));
+  if (path === '/api/admin/export' && method === 'POST') {
+    const form = new FormData();
+    form.set('chat_id', String(uid));
+    form.set('document', new Blob([JSON.stringify(await exportDatabase(env), null, 2)], { type: 'application/json' }), `memgift-backup-${new Date().toISOString().slice(0, 10)}.json`);
+    form.set('caption', 'Резервная копия базы Memgift');
+    const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendDocument`, { method: 'POST', body: form });
+    const result = await response.json();
+    if (!result.ok) return json({ error: 'Не удалось отправить файл. Напишите боту /start и повторите' }, 502);
+    return json({ ok: true });
+  }
   if (path === '/api/admin/restore' && method === 'POST') {
     const backup = await request.json(), data = backup?.data;
     if (backup?.format !== 'memgift-d1-v1' || !data || !['users', 'reports', 'quest', 'quest_claims'].every(k => Array.isArray(data[k]))) return json({ error: 'Файл резервной копии не распознан' }, 400);
